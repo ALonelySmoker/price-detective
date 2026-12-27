@@ -242,10 +242,14 @@ window.PriceDetectiveSecurity = (() => {
             alt: "Produk Uji",
             className: "live-card-thumb"
           });
-          const noEarlyRemoteSrc = !html.includes(`src="${sampleUrl}"`) && html.includes(`data-adaptive-src="${sampleUrl}"`);
           const holder = document.createElement("div");
           holder.innerHTML = html;
           const imgNode = holder.querySelector("img");
+          const initialSrc = imgNode ? imgNode.getAttribute("src") || "" : "";
+          const noEarlyRemoteSrc =
+            initialSrc !== sampleUrl &&
+            initialSrc.startsWith("data:image/svg+xml") &&
+            Boolean(imgNode && imgNode.dataset.adaptiveSrc === sampleUrl);
           const loadedOk = Adaptive.loadDeferredImage(imgNode);
           const restoredOk = Boolean(imgNode && imgNode.getAttribute("src") === sampleUrl && !imgNode.dataset.adaptiveSrc);
           const tiersOk =
