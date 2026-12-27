@@ -8,6 +8,7 @@
   const Data = window.PriceDetectiveData;
   const Engine = window.PriceDetectiveEngine;
   const ImgEngine = window.PriceDetectiveImage;
+  const Adaptive = window.PriceDetectiveAdaptive || null;
   const ChartEngine = window.PriceDetectiveChart;
   const Security = window.PriceDetectiveSecurity;
   const escapeHtml = Security.escapeHtml;
@@ -817,14 +818,21 @@
         card.setAttribute("role", "button");
 
         const fallbackSvg = Data.getProductSvgDataUri("default");
-        const imgSrc = item.thumbnail || fallbackSvg;
+        const imgHtml = Adaptive
+          ? Adaptive.buildAdaptiveImgTag({
+              url: item.thumbnail,
+              alt: item.title,
+              className: "live-card-thumb",
+              fallbackUrl: fallbackSvg
+            })
+          : `<img class="live-card-thumb" src="${escapeHtml(item.thumbnail || fallbackSvg)}" alt="${escapeHtml(item.title)}" loading="lazy" />`;
         const priceHtml = item.estimatedIdr
           ? `<div><div class="catalog-price-label">Estimasi referensi</div><div class="catalog-price-low">${escapeHtml(Engine.formatRupiah(item.estimatedIdr))}</div></div>`
           : `<div><div class="catalog-price-label">Harga toko</div><div class="catalog-price-median">Cek live di marketplace</div></div>`;
 
         card.innerHTML = `
           <div class="catalog-card-top">
-            <img class="live-card-thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+            ${imgHtml}
             <div style="flex:1;min-width:0;">
               <div class="catalog-cat">${escapeHtml(item.brand)} · ${escapeHtml(item.category)}</div>
               <h3 class="catalog-title">${highlightTokens(item.title, q)}</h3>
@@ -845,7 +853,7 @@
         `;
 
         const imgEl = card.querySelector("img");
-        if (imgEl) {
+        if (imgEl && !imgEl.dataset.adaptiveSrc) {
           imgEl.addEventListener("error", () => {
             imgEl.src = fallbackSvg;
           });
@@ -860,6 +868,7 @@
         });
         grid.appendChild(card);
       });
+      updateAdaptiveLiveBanner();
     }
 
     function renderLiveProductInspector() {
@@ -873,6 +882,15 @@
       if (feedback) feedback.hidden = true;
 
       const fallbackSvg = Data.getProductSvgDataUri("default");
+      const heroPhotoHtml = Adaptive
+        ? Adaptive.buildAdaptiveImgTag({
+            url: item.thumbnail,
+            alt: item.title,
+            className: "live-product-photo",
+            fallbackUrl: fallbackSvg,
+            lazy: false
+          })
+        : `<img class="live-product-photo" src="${escapeHtml(item.thumbnail || fallbackSvg)}" alt="${escapeHtml(item.title)}" />`;
       const mpHtml = item.marketplaceLinks
         .map(
           (m) =>
@@ -881,7 +899,7 @@
         .join("");
 
       card.innerHTML = `
-        <img class="live-product-photo" src="${escapeHtml(item.thumbnail || fallbackSvg)}" alt="${escapeHtml(item.title)}" />
+        ${heroPhotoHtml}
         <div style="margin-top:12px;">
           <div class="catalog-cat">${escapeHtml(item.brand)} · ${escapeHtml(item.category)}</div>
           <h2 class="panel-title" style="font-size:18px;margin-top:3px;">${escapeHtml(item.title)}</h2>
@@ -907,7 +925,7 @@
       `;
 
       const imgEl = card.querySelector("img");
-      if (imgEl) {
+      if (imgEl && !imgEl.dataset.adaptiveSrc) {
         imgEl.addEventListener("error", () => {
           imgEl.src = fallbackSvg;
         });
@@ -1047,9 +1065,17 @@
         item.type = "button";
         item.className = "ac-item";
         item.setAttribute("role", "option");
-        const imgSrc = liveItem.thumbnail || Data.getProductSvgDataUri("default");
+        const acFallback = Data.getProductSvgDataUri("default");
+        const acImgHtml = Adaptive
+          ? Adaptive.buildAdaptiveImgTag({
+              url: liveItem.thumbnail,
+              alt: "",
+              className: "ac-thumb",
+              fallbackUrl: acFallback
+            })
+          : `<img class="ac-thumb" src="${escapeHtml(liveItem.thumbnail || acFallback)}" alt="" />`;
         item.innerHTML = `
-          <img class="ac-thumb" src="${escapeHtml(imgSrc)}" alt="" />
+          ${acImgHtml}
           <div class="ac-info">
             <div class="ac-title">${highlightTokens(liveItem.title, q)}</div>
             <div class="ac-sub">${escapeHtml(liveItem.sourceName)} · ${escapeHtml(liveItem.brand)}</div>
@@ -2416,6 +2442,167 @@
       executeAndRenderTestSuite(summaryEl, listEl);
     }
 
+    // ---------- Adaptive Distribution UI Controller ----------
+    function updateAdaptiveLiveBanner() {
+      const banner = document.getElementById("adaptiveLiveBanner");
+      const textEl = document.getElementById("adaptiveLiveBannerText");
+      const telDeferred = document.getElementById("adaptiveTelDeferred");
+      if (!Adaptive) return;
+      const deferred = Adaptive.countDeferredImages();
+      if (telDeferred) telDeferred.textContent = `${deferred} foto`;
+      if (!banner || !textEl) return;
+      const eff = Adaptive.getEffectiveMode();
+      if (eff === "rendah" && deferred > 0) {
+        banner.hidden = false;
+        textEl.textContent = `Mode Hemat Data (320 px) aktif — ${deferred} foto internet ditunda (0 request) untuk menghemat kuota. Ketuk foto untuk memuat satuan.`;
+      } else {
+        banner.hidden = true;
+      }
+    }
+
+    function initAdaptiveDistributionUI() {
+      if (!Adaptive) return;
+
+      const topbarSelect = document.getElementById("topbarAdaptiveSelect");
+      const topbarDot = document.getElementById("topbarAdaptiveDot");
+      const homeImg = document.getElementById("adaptiveHomeImg");
+      const homeResTag = document.getElementById("adaptiveHomeResTag");
+      const homeBadge = document.getElementById("adaptiveHomeBadge");
+      const homeMeta = document.getElementById("adaptiveHomeMeta");
+      const labImg = document.getElementById("adaptiveLabImg");
+      const labBadge = document.getElementById("adaptiveLabTierBadge");
+      const labRes = document.getElementById("adaptiveLabRes");
+      const labSize = document.getElementById("adaptiveLabSize");
+      const labSaving = document.getElementById("adaptiveLabSaving");
+      const labMeta = document.getElementById("adaptiveLabMeta");
+      const tabBadge = document.getElementById("tabBadgeAdaptive");
+      const telSource = document.getElementById("adaptiveTelSource");
+      const telType = document.getElementById("adaptiveTelType");
+      const telDownlink = document.getElementById("adaptiveTelDownlink");
+      const tierBody = document.getElementById("adaptiveTierTableBody");
+
+      async function renderAdaptivePanels() {
+        const tel = Adaptive.getTelemetry();
+        const pref = tel.preference;
+        const mode = tel.effectiveMode;
+        const tier = tel.tier;
+
+        if (topbarSelect) topbarSelect.value = pref;
+        if (topbarDot) topbarDot.className = `adaptive-dot mode-${mode}`;
+        if (tabBadge) tabBadge.textContent = `${tier.width}px`;
+
+        document.querySelectorAll("[data-adaptive-mode]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.adaptiveMode === pref);
+        });
+
+        if (telSource) telSource.textContent = tel.sourceLabel;
+        if (telType) telType.textContent = tel.supported ? tel.effectiveType.toUpperCase() : "Fallback (640px)";
+        if (telDownlink) {
+          telDownlink.textContent = tel.supported
+            ? `${tel.downlink} · Save-Data: ${tel.saveData ? "ON" : "OFF"}`
+            : "Tidak tersedia";
+        }
+
+        if (tierBody) {
+          const order = ["tinggi", "sedang", "rendah"];
+          tierBody.innerHTML = order
+            .map((id) => {
+              const t = Adaptive.TIERS[id];
+              const isAct = id === mode;
+              return `
+                <tr class="${isAct ? "adaptive-tier-active" : ""}">
+                  <td>${escapeHtml(t.shortMode)} ${isAct ? '<span class="badge badge-brand">Aktif</span>' : ""}</td>
+                  <td class="mono">${t.width} × ${t.height} px</td>
+                  <td class="mono">${t.approxKb.toFixed(1)} KB</td>
+                  <td class="mono">${t.savingVsHighPct > 0 ? "-" + t.savingVsHighPct.toFixed(1) + "%" : "Baseline"}</td>
+                  <td>${escapeHtml(t.remotePolicy)}</td>
+                </tr>`;
+            })
+            .join("");
+        }
+
+        updateAdaptiveLiveBanner();
+
+        const loaded = await Adaptive.fetchActiveVariant();
+        if (!loaded) return;
+
+        if (homeImg) homeImg.src = loaded.objectUrl;
+        if (labImg) labImg.src = loaded.objectUrl;
+        if (homeResTag) homeResTag.textContent = `${loaded.tier.width} × ${loaded.tier.height} px`;
+
+        if (homeBadge) {
+          homeBadge.className = `badge ${loaded.tier.badgeClass}`;
+          homeBadge.textContent = `${loaded.tier.shortMode} · ${loaded.kbText}`;
+        }
+        if (labBadge) {
+          labBadge.className = `badge ${loaded.tier.badgeClass}`;
+          labBadge.textContent = loaded.tier.label;
+        }
+        if (labRes) labRes.textContent = `${loaded.tier.width} × ${loaded.tier.height}`;
+        if (labSize) labSize.textContent = loaded.kbText;
+        if (labSaving) {
+          labSaving.textContent = loaded.savingPct > 0 ? `-${loaded.savingPct.toFixed(1)}%` : "Baseline";
+        }
+
+        const savingNote = loaded.savingPct > 0 ? ` (hemat ${loaded.savingPct.toFixed(1)}% vs 960 px)` : "";
+        const msg = `${loaded.tier.label} · ${loaded.kbText}${savingNote} · ${tel.sourceLabel}. ${loaded.tier.remotePolicy}`;
+        if (homeMeta) homeMeta.textContent = msg;
+        if (labMeta) labMeta.textContent = msg;
+      }
+
+      if (topbarSelect) {
+        topbarSelect.addEventListener("change", () => {
+          Adaptive.setPreference(topbarSelect.value);
+          if (state.liveResult && state.liveResult.items.length > 0) {
+            renderLiveSearchSection();
+          }
+          showToast(`Mode distribusi diubah: ${Adaptive.getTierInfo().shortLabel}`);
+        });
+      }
+
+      document.querySelectorAll("[data-adaptive-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          Adaptive.setPreference(btn.dataset.adaptiveMode);
+          if (state.liveResult && state.liveResult.items.length > 0) {
+            renderLiveSearchSection();
+          }
+          showToast(`Mode distribusi diubah: ${Adaptive.getTierInfo().shortLabel}`);
+        });
+      });
+
+      document.getElementById("loadAllDeferredBtn")?.addEventListener("click", () => {
+        const n = Adaptive.loadAllDeferredImages();
+        updateAdaptiveLiveBanner();
+        if (n > 0) showToast(`${n} foto produk dimuat atas permintaan pengguna.`);
+      });
+
+      document.getElementById("adaptiveHomeOpenLabBtn")?.addEventListener("click", () => {
+        switchMainView("lab", "distribusi");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("adaptiveDemoSearchBtn")?.addEventListener("click", () => {
+        Adaptive.setPreference("rendah");
+        switchMainView("shop");
+        const input = document.getElementById("globalSearchInput");
+        if (input) {
+          input.value = "iPhone";
+          state.searchQuery = "iPhone";
+          document.getElementById("clearSearchBtn").hidden = false;
+        }
+        renderMarketplaceLiveBar();
+        triggerLiveSearch("iPhone", true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast('Mode Hemat Data (320px) aktif — mencari "iPhone" dengan 0 request foto eksternal.');
+      });
+
+      window.addEventListener("pd:adaptive-change", () => {
+        renderAdaptivePanels();
+      });
+
+      renderAdaptivePanels();
+    }
+
     // Boot
     setHeroMascot("happy", "Halo! Mau cari barang apa hari ini? Ketik apa saja, aku bantu lacak real-time!");
     initNavigation();
@@ -2425,6 +2612,7 @@
     initDatasetControls();
     initImageLab();
     initSecurityAndTeam();
+    initAdaptiveDistributionUI();
     bootstrapDataset();
   }
 
@@ -2492,10 +2680,10 @@
         file: "js/image-engine.js"
       },
       b5: {
-        badge: "Modul 3 · Distribusi Web",
-        title: "Katalog Pencarian & Multi-Grafik",
-        detail: "Menyajikan pencarian global real-time, foto lazy-load, 3 grafik HiDPI adaptif tema terang/gelap, dan Slide-Over Drawer kronologi harga.",
-        file: "index.html · js/chart-engine.js"
+        badge: "Modul 3 · Distribusi Adaptif",
+        title: "Distribusi Adaptif, Katalog & Multi-Grafik",
+        detail: "Menyajikan 3 varian gambar multi-resolusi (960/640/320 px, hemat hingga 89,1%) sesuai Network Information API, penundaan unduhan 0-request saat Mode Hemat Data, 3 grafik HiDPI adaptif tema, dan Slide-Over Drawer kronologi harga.",
+        file: "index.html · js/adaptive.js · js/chart-engine.js"
       }
     };
 

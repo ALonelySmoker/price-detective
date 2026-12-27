@@ -226,6 +226,49 @@ window.PriceDetectiveSecurity = (() => {
       );
     }
 
+    // T-11: Network-Aware Adaptive Distribution & Zero-Leak Low-Data Deferral
+    {
+      const t0 = performance.now();
+      const Adaptive = window.PriceDetectiveAdaptive;
+      let passed = false;
+      let detail = "Modul js/adaptive.js tidak termuat.";
+      if (Adaptive) {
+        const prevPref = Adaptive.getPreference();
+        try {
+          Adaptive.setPreference("rendah");
+          const sampleUrl = "https://cdn.dummyjson.com/products/images/demo-thumb.webp";
+          const html = Adaptive.buildAdaptiveImgTag({
+            url: sampleUrl,
+            alt: "Produk Uji",
+            className: "live-card-thumb"
+          });
+          const noEarlyRemoteSrc = !html.includes(`src="${sampleUrl}"`) && html.includes(`data-adaptive-src="${sampleUrl}"`);
+          const holder = document.createElement("div");
+          holder.innerHTML = html;
+          const imgNode = holder.querySelector("img");
+          const loadedOk = Adaptive.loadDeferredImage(imgNode);
+          const restoredOk = Boolean(imgNode && imgNode.getAttribute("src") === sampleUrl && !imgNode.dataset.adaptiveSrc);
+          const tiersOk =
+            Adaptive.TIERS.tinggi.width === 960 &&
+            Adaptive.TIERS.sedang.width === 640 &&
+            Adaptive.TIERS.rendah.width === 320 &&
+            Adaptive.TIERS.rendah.savingVsHighPct >= 85;
+          passed = noEarlyRemoteSrc && loadedOk && restoredOk && tiersOk;
+          detail = `3 tier aktif (960/640/320 px, hemat ${Adaptive.TIERS.rendah.savingVsHighPct}%); mode hemat menahan src eksternal (0 request) hingga diketuk.`;
+        } finally {
+          Adaptive.setPreference(prevPref);
+        }
+      }
+      record(
+        "T-11",
+        "Modul 3 · Distribusi Adaptif",
+        "Varian resolusi 960/640/320 px dan mode hemat menahan unduhan foto internet sebelum diketuk",
+        passed,
+        detail,
+        t0
+      );
+    }
+
     const passedCount = results.filter((r) => r.passed).length;
     return {
       results,

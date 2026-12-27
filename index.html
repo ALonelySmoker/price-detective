@@ -33,6 +33,15 @@
       </nav>
 
       <div class="topbar-actions">
+        <label class="adaptive-pill-ctl" title="Mode Distribusi Adaptif (Network Information API)">
+          <span id="topbarAdaptiveDot" class="adaptive-dot mode-tinggi" aria-hidden="true"></span>
+          <select id="topbarAdaptiveSelect" class="adaptive-mini-select" aria-label="Mode jaringan distribusi adaptif">
+            <option value="auto">Jaringan: Otomatis</option>
+            <option value="tinggi">Cepat · 960px</option>
+            <option value="sedang">Sedang · 640px</option>
+            <option value="rendah">Hemat · 320px</option>
+          </select>
+        </label>
         <button id="quickAddProductBtn" class="btn btn-primary btn-sm" type="button">
           <span>+</span>
           <span class="btn-label-desktop">Tambah Harga</span>
@@ -134,6 +143,10 @@
             </div>
             <button id="customCompareFromQueryBtn" class="btn btn-soft btn-sm" type="button">+ Bandingkan Harga Manual</button>
           </div>
+          <div id="adaptiveLiveBanner" class="adaptive-live-banner" hidden role="status">
+            <span id="adaptiveLiveBannerText">Mode Hemat Data aktif — foto internet ditunda untuk menghemat kuota.</span>
+            <button id="loadAllDeferredBtn" class="btn btn-secondary btn-xs" type="button">Muat Semua Foto</button>
+          </div>
           <div id="liveResultsGrid" class="catalog-grid"></div>
         </section>
 
@@ -171,6 +184,35 @@
         </div>
 
         <div id="catalogGrid" class="catalog-grid"></div>
+
+        <!-- Adaptive Distribution Compact Demo Strip (Matches Design System Light & Dark) -->
+        <section id="adaptiveHomeCard" class="panel adaptive-home-card" aria-label="Distribusi Gambar Adaptif">
+          <div class="adaptive-home-media">
+            <img id="adaptiveHomeImg" src="assets/adaptif/foto-tinggi.webp" alt="Contoh varian resolusi adaptif produk Sepatu Lari Urban Stride" width="210" height="140" />
+            <span id="adaptiveHomeResTag" class="adaptive-res-tag mono">960 × 640 px</span>
+          </div>
+          <div class="adaptive-home-body">
+            <div class="adaptive-home-head">
+              <div>
+                <div class="editorial-kicker" style="margin-bottom:2px;">Modul 3 · Distribusi Adaptif</div>
+                <h2 class="panel-title" style="font-size:15.5px;">Penyajian Gambar Menyesuaikan Kecepatan Jaringan</h2>
+              </div>
+              <span id="adaptiveHomeBadge" class="badge badge-worth">Kualitas Tinggi</span>
+            </div>
+            <p id="adaptiveHomeMeta" class="panel-sub" role="status" style="margin-top:4px;">
+              Memeriksa kondisi jaringan melalui Network Information API...
+            </p>
+            <div class="adaptive-home-controls">
+              <div class="adaptive-seg" role="group" aria-label="Pilih mode distribusi jaringan">
+                <button class="adaptive-seg-btn active" type="button" data-adaptive-mode="auto">Otomatis</button>
+                <button class="adaptive-seg-btn" type="button" data-adaptive-mode="tinggi">Cepat (960px)</button>
+                <button class="adaptive-seg-btn" type="button" data-adaptive-mode="sedang">Sedang (640px)</button>
+                <button class="adaptive-seg-btn" type="button" data-adaptive-mode="rendah">Hemat (320px)</button>
+              </div>
+              <button id="adaptiveHomeOpenLabBtn" class="btn btn-soft btn-xs" type="button">Panel Telemetri di Lab →</button>
+            </div>
+          </div>
+        </section>
       </section>
 
       <!-- SUB-VIEW 1C: LIVE PRODUCT INSPECTION & QUICK MULTI-STORE PRICE COMPARE -->
@@ -395,7 +437,7 @@
             <span class="kpi-label">Status Pengujian</span>
             <span class="badge badge-brand">4 Modul</span>
           </div>
-          <div class="kpi-value" id="kpiTestScore">10/10</div>
+          <div class="kpi-value" id="kpiTestScore">11/11</div>
           <div class="kpi-sub">Verifikasi otomatis lintas modul</div>
         </article>
       </section>
@@ -410,9 +452,13 @@
           <button class="module-tab" role="tab" aria-selected="false" aria-controls="tab-kompresi" data-lab-tab="kompresi" type="button">
             Lab Citra &amp; Forensik
           </button>
+          <button class="module-tab" role="tab" aria-selected="false" aria-controls="tab-distribusi" data-lab-tab="distribusi" type="button">
+            Distribusi Adaptif
+            <span class="tab-count" id="tabBadgeAdaptive">960px</span>
+          </button>
           <button class="module-tab" role="tab" aria-selected="false" aria-controls="tab-keamanan" data-lab-tab="keamanan" type="button">
             Keamanan &amp; Pengujian
-            <span class="tab-count" id="tabCountTests">10/10</span>
+            <span class="tab-count" id="tabCountTests">11/11</span>
           </button>
           <button class="module-tab" role="tab" aria-selected="false" aria-controls="tab-proposal" data-lab-tab="proposal" type="button">
             Arsitektur &amp; Tim
@@ -732,13 +778,106 @@
       </section>
 
       <!-- LAB TAB 3: SECURITY & 10 AUTOMATED TESTS -->
+      <!-- LAB TAB 3: ADAPTIVE DISTRIBUTION -->
+      <section id="tab-distribusi" class="tab-panel" role="tabpanel">
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Pratinjau Varian Gambar Adaptif (WebP)</h2>
+                <p class="panel-sub">Menampilkan foto produk <em>Sepatu Lari Urban Stride</em> sesuai kondisi bandwidth secara nyata dari <code>assets/adaptif/</code>.</p>
+              </div>
+              <span id="adaptiveLabTierBadge" class="badge badge-worth">Kualitas Tinggi</span>
+            </div>
+
+            <div class="adaptive-lab-stage">
+              <img id="adaptiveLabImg" src="assets/adaptif/foto-tinggi.webp" alt="Pratinjau distribusi adaptif produk" />
+            </div>
+
+            <div class="adaptive-seg" role="group" aria-label="Pilih mode distribusi jaringan di Lab" style="margin-top:12px;">
+              <button class="adaptive-seg-btn active" type="button" data-adaptive-mode="auto">Otomatis</button>
+              <button class="adaptive-seg-btn" type="button" data-adaptive-mode="tinggi">Cepat · 960px</button>
+              <button class="adaptive-seg-btn" type="button" data-adaptive-mode="sedang">Sedang · 640px</button>
+              <button class="adaptive-seg-btn" type="button" data-adaptive-mode="rendah">Hemat · 320px</button>
+            </div>
+
+            <div class="stat-grid-3" style="margin-top:12px;">
+              <div class="stat-box">
+                <div class="stat-k">Resolusi Aktif</div>
+                <div class="stat-v mono" id="adaptiveLabRes">960 × 640</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">Ukuran Terukur</div>
+                <div class="stat-v mono" id="adaptiveLabSize">31.8 KB</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">Hemat vs 960px</div>
+                <div class="stat-v mono" id="adaptiveLabSaving">0.0%</div>
+              </div>
+            </div>
+
+            <p id="adaptiveLabMeta" class="panel-sub" role="status" style="margin-top:10px;">—</p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Telemetri Jaringan &amp; Uji Hemat Data</h2>
+                <p class="panel-sub">Membaca <code>navigator.connection</code> (Network Information API) dengan fallback otomatis 640 px untuk Firefox dan Safari.</p>
+              </div>
+            </div>
+
+            <div class="adaptive-telemetry-grid">
+              <div class="stat-box">
+                <div class="stat-k">Sumber Mode</div>
+                <div class="stat-v" id="adaptiveTelSource" style="font-size:13px;">—</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">Effective Type</div>
+                <div class="stat-v mono" id="adaptiveTelType" style="font-size:13px;">—</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">Downlink &amp; Save-Data</div>
+                <div class="stat-v mono" id="adaptiveTelDownlink" style="font-size:13px;">—</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">Foto Internet Ditunda</div>
+                <div class="stat-v mono" id="adaptiveTelDeferred" style="font-size:13px;">0 foto</div>
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-top:14px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tier Jaringan</th>
+                    <th>Resolusi</th>
+                    <th>Ukuran</th>
+                    <th>Hemat</th>
+                    <th>Kebijakan Foto Live</th>
+                  </tr>
+                </thead>
+                <tbody id="adaptiveTierTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="formula-card stack-gap">
+              <strong>Demo Cepat di Depan Dosen (Tab DevTools → Network):</strong>
+              <p style="margin:6px 0 10px;">Klik tombol di bawah untuk mengaktifkan <strong>Mode Hemat Data (320 px)</strong> dan langsung mencari <code>iPhone</code>. Periksa tab <em>Network</em>: <strong>0 request foto</strong> dikirim ke DummyJSON sampai Anda mengetuk fotonya.</p>
+              <button id="adaptiveDemoSearchBtn" class="btn btn-primary btn-sm" type="button">Uji Cari "iPhone" di Mode Hemat →</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- LAB TAB 4: SECURITY & AUTOMATED TESTS -->
       <section id="tab-keamanan" class="tab-panel" role="tabpanel">
         <div class="two-col">
           <article class="panel">
             <div class="panel-header">
               <div>
-                <h2 class="panel-title">Suite Pengujian Otomatis (10 Skenario)</h2>
-                <p class="panel-sub">Memverifikasi seluruh indikator proposal, validasi numerik ekstrem, dan integritas ekspor CSV.</p>
+                <h2 class="panel-title">Suite Pengujian Otomatis (11 Skenario)</h2>
+                <p class="panel-sub">Memverifikasi seluruh indikator proposal, distribusi adaptif, validasi numerik ekstrem, dan integritas ekspor CSV.</p>
               </div>
               <button id="runAllTestsBtn" class="btn btn-primary btn-sm" type="button">Jalankan Ulang Semua Uji</button>
             </div>
@@ -876,6 +1015,7 @@
   <script src="js/sample-data.js"></script>
   <script src="js/data-engine.js"></script>
   <script src="js/image-engine.js"></script>
+  <script src="js/adaptive.js"></script>
   <script src="js/security-tests.js"></script>
   <script src="js/chart-engine.js"></script>
   <script src="js/app.js"></script>
