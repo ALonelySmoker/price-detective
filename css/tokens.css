@@ -1,0 +1,202 @@
+/* ==========================================================================
+   Price Detective v3 — Vibrant Colorful Consumer Tokens
+   Telkom University · CBK2CAB3 Sistem Multimedia
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Bright, Joyful Surfaces & Crisp High-Contrast Ink */
+  --bg: #FBF9FF;
+  --bg-inset: #F1EEFA;
+  --surface: #FFFFFF;
+  --surface-subtle: #F8F7FC;
+  --surface-hover: #F3F0FA;
+  --topbar-bg: rgba(255, 255, 255, 0.90);
+  --backdrop: rgba(15, 20, 36, 0.48);
+
+  --border: #E5E1F0;
+  --border-strong: #D0C9E2;
+  --border-focus: #E11D48;
+
+  --ink: #181826;
+  --ink-secondary: #4C4E64;
+  --ink-muted: #70738C;
+  --ink-inverse: #FFFFFF;
+
+  /* Vibrant Brand & Colorful Multi-Accent Palette */
+  --brand: #E11D48;
+  --brand-hover: #BE123C;
+  --brand-soft: rgba(225, 29, 72, 0.09);
+  --brand-border: rgba(225, 29, 72, 0.28);
+  --brand-ink: #BE123C;
+
+  --accent-orange: #F97316;
+  --accent-orange-bg: rgba(249, 115, 22, 0.12);
+  --accent-sky: #0284C7;
+  --accent-sky-bg: rgba(14, 165, 233, 0.12);
+  --accent-indigo: #4F46E5;
+  --accent-indigo-bg: rgba(99, 102, 241, 0.12);
+  --accent-mint: #059669;
+  --accent-mint-bg: rgba(16, 185, 129, 0.12);
+  --accent-amber: #D97706;
+  --accent-amber-bg: rgba(245, 158, 11, 0.14);
+
+  /* Colorful Hero Gradient Mesh (Light) */
+  --hero-gradient: radial-gradient(circle at 8% 12%, rgba(251, 146, 60, 0.20) 0%, transparent 44%),
+                   radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+                   radial-gradient(circle at 52% 95%, rgba(52, 211, 153, 0.16) 0%, transparent 48%),
+                   linear-gradient(135deg, #FFF7F5 0%, #FFFFFF 52%, #F0F9FF 100%);
+
+  /* Semantic Status Colors (WCAG AA Compliant) */
+  --worth: #047857;
+  --worth-bg: rgba(16, 185, 129, 0.13);
+  --worth-border: rgba(5, 150, 105, 0.30);
+
+  --caution: #B45309;
+  --caution-bg: rgba(245, 158, 11, 0.14);
+  --caution-border: rgba(217, 119, 6, 0.30);
+
+  --danger: #BE123C;
+  --danger-bg: rgba(244, 63, 94, 0.12);
+  --danger-border: rgba(225, 29, 72, 0.30);
+
+  --info: #1D4ED8;
+  --info-bg: rgba(59, 130, 246, 0.12);
+  --info-border: rgba(37, 99, 235, 0.28);
+
+  /* Platform Badges */
+  --ecom-tokopedia-ink: #047857;
+  --ecom-tokopedia-bg: rgba(16, 185, 129, 0.14);
+  --ecom-shopee-ink: #C2410C;
+  --ecom-shopee-bg: rgba(249, 115, 22, 0.14);
+  --ecom-lazada-ink: #1D4ED8;
+  --ecom-lazada-bg: rgba(59, 130, 246, 0.14);
+  --ecom-blibli-ink: #0369A1;
+  --ecom-blibli-bg: rgba(14, 165, 233, 0.14);
+  --ecom-tiktok-ink: #1E1B4B;
+  --ecom-tiktok-bg: rgba(99, 102, 241, 0.14);
+
+  /* Chart Palette */
+  --chart-1: #10B981;
+  --chart-2: #F97316;
+  --chart-3: #3B82F6;
+  --chart-4: #E11D48;
+  --chart-5: #8B5CF6;
+  --chart-grid: rgba(24, 24, 38, 0.08);
+  --chart-tick: #4C4E64;
+
+  /* Elevation */
+  --shadow-xs: 0 2px 4px rgba(30, 27, 75, 0.05);
+  --shadow-sm: 0 4px 14px rgba(30, 27, 75, 0.07);
+  --shadow-md: 0 12px 32px rgba(30, 27, 75, 0.11);
+  --shadow-drawer: -12px 0 38px rgba(30, 27, 75, 0.16);
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Radii & Spacing */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 15px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --container-max: 1320px;
+  --topbar-h: 66px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0D101D;
+  --bg-inset: #151A2E;
+  --surface: #171D32;
+  --surface-subtle: #1D243D;
+  --surface-hover: #242C4A;
+  --topbar-bg: rgba(13, 16, 29, 0.90);
+  --backdrop: rgba(5, 7, 15, 0.72);
+
+  --border: #2A3352;
+  --border-strong: #3C476E;
+  --border-focus: #FB7185;
+
+  --ink: #F5F6FC;
+  --ink-secondary: #B4BCD6;
+  --ink-muted: #828CAB;
+  --ink-inverse: #0D101D;
+
+  --brand: #F43F5E;
+  --brand-hover: #FB7185;
+  --brand-soft: rgba(244, 63, 94, 0.16);
+  --brand-border: rgba(251, 113, 133, 0.36);
+  --brand-ink: #FDA4AF;
+
+  --accent-orange: #FB923C;
+  --accent-orange-bg: rgba(251, 146, 60, 0.16);
+  --accent-sky: #38BDF8;
+  --accent-sky-bg: rgba(56, 189, 248, 0.16);
+  --accent-indigo: #818CF8;
+  --accent-indigo-bg: rgba(129, 140, 248, 0.16);
+  --accent-mint: #34D399;
+  --accent-mint-bg: rgba(52, 211, 153, 0.16);
+  --accent-amber: #FBBF24;
+  --accent-amber-bg: rgba(251, 191, 36, 0.16);
+
+  --hero-gradient: radial-gradient(circle at 10% 15%, rgba(244, 63, 94, 0.20) 0%, transparent 46%),
+                   radial-gradient(circle at 88% 20%, rgba(56, 189, 248, 0.18) 0%, transparent 48%),
+                   radial-gradient(circle at 52% 95%, rgba(52, 211, 153, 0.14) 0%, transparent 50%),
+                   linear-gradient(135deg, #161B30 0%, #171D32 55%, #132236 100%);
+
+  --worth: #34D399;
+  --worth-bg: rgba(52, 211, 153, 0.15);
+  --worth-border: rgba(52, 211, 153, 0.34);
+
+  --caution: #FBBF24;
+  --caution-bg: rgba(251, 191, 36, 0.15);
+  --caution-border: rgba(251, 191, 36, 0.34);
+
+  --danger: #FB7185;
+  --danger-bg: rgba(251, 113, 133, 0.16);
+  --danger-border: rgba(251, 113, 133, 0.36);
+
+  --info: #60A5FA;
+  --info-bg: rgba(96, 165, 250, 0.15);
+  --info-border: rgba(96, 165, 250, 0.34);
+
+  --ecom-tokopedia-ink: #4ADE80;
+  --ecom-tokopedia-bg: rgba(74, 222, 128, 0.16);
+  --ecom-shopee-ink: #FB923C;
+  --ecom-shopee-bg: rgba(251, 146, 60, 0.16);
+  --ecom-lazada-ink: #60A5FA;
+  --ecom-lazada-bg: rgba(96, 165, 250, 0.16);
+  --ecom-blibli-ink: #38BDF8;
+  --ecom-blibli-bg: rgba(56, 189, 248, 0.16);
+  --ecom-tiktok-ink: #C7D2FE;
+  --ecom-tiktok-bg: rgba(129, 140, 248, 0.18);
+
+  --chart-1: #34D399;
+  --chart-2: #FB923C;
+  --chart-3: #60A5FA;
+  --chart-4: #FB7185;
+  --chart-5: #A78BFA;
+  --chart-grid: rgba(245, 246, 252, 0.08);
+  --chart-tick: #A6B0CE;
+
+  --shadow-xs: 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.5);
+  --shadow-drawer: -14px 0 42px rgba(0, 0, 0, 0.62);
+}
+
+/* Global Numeric Alignment Utilities */
+.mono,
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}

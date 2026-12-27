@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self' https://dummyjson.com https://world.openfoodfacts.org; img-src 'self' data: blob: https://cdn.dummyjson.com https://images.openfoodfacts.org https://*.openfoodfacts.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' https://cdn.jsdelivr.net;" />
+  <title>Price Detective — Cek Harga Wajar &amp; Bandingkan Toko E-Commerce</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body data-page="dashboard">
+  <a class="skip-link" href="#mainContent">Lewati ke konten utama</a>
+
+  <!-- Clean Unified Topbar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand" id="brandHomeLink" aria-label="Beranda Price Detective">
+        <div class="brand-mark" aria-hidden="true">PD</div>
+        <div class="brand-text">
+          <span class="brand-title">Price Detective</span>
+          <span class="brand-sub">Bandingkan Harga E-Commerce</span>
+        </div>
+      </a>
+
+      <nav class="page-switcher" aria-label="Menu Utama">
+        <button class="page-link active" type="button" data-main-view="shop" aria-current="page">Cari &amp; Bandingkan</button>
+        <button class="page-link" type="button" data-main-view="lab">Lab Multimedia</button>
+        <a href="alur-uji-coba.html" class="page-link">Alur &amp; Simulator</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="quickAddProductBtn" class="btn btn-primary btn-sm" type="button">
+          <span>+</span>
+          <span class="btn-label-desktop">Tambah Harga</span>
+        </button>
+        <button id="themeToggleBtn" class="theme-toggle" type="button" aria-label="Ubah mode terang atau gelap">
+          <span id="themeIcon" aria-hidden="true">◐</span>
+          <span id="themeLabel">Mode Gelap</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent" class="container main-content">
+    <!-- ====================================================================
+         VIEW 1: CUSTOMER-FRIENDLY PRICE SEARCH & COMPARISON (DEFAULT HOME)
+         ==================================================================== -->
+    <section id="view-shop" class="view-section active" aria-label="Pencarian dan Perbandingan Harga">
+      <!-- Colorful Hero Search Bar + Mascot "Deti" -->
+      <section class="search-hero" aria-label="Pencarian Barang Real-Time">
+        <div class="hero-split">
+          <div>
+            <div class="search-hero-top">
+              <div class="hero-fun-pill">
+                <span class="live-pulse-dot" aria-hidden="true"></span>
+                <span>Pencarian Real-Time · Katalog + Live Web API + 5 Marketplace</span>
+              </div>
+              <h1 class="search-hero-title">
+                Cek Harga <span class="title-gradient-accent">Wajar</span> Sebelum Belanja
+              </h1>
+              <p class="search-hero-sub">
+                Ketik barang apa saja — mulai dari iPhone, laptop, sepatu, jam tangan, parfum, sampai kopi. Deti bantu lacak produk secara real-time dan cek diskon palsunya!
+              </p>
+            </div>
+
+            <div class="search-box-wrap" id="searchBoxWrap">
+              <div class="search-input-shell">
+                <span class="search-icon" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </span>
+                <input
+                  id="globalSearchInput"
+                  class="search-main-input"
+                  type="text"
+                  placeholder="Cari barang apa saja... (misal: iPhone, Laptop, Sepatu, Jam Tangan, Parfum, Kopi)"
+                  autocomplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="searchAutocomplete"
+                  aria-label="Cari barang secara real-time"
+                />
+                <button id="clearSearchBtn" class="search-clear-btn" type="button" aria-label="Hapus pencarian" hidden>&times;</button>
+                <button id="triggerLiveSearchBtn" class="btn btn-primary search-submit-btn" type="button">Cari Live</button>
+              </div>
+
+              <div id="searchAutocomplete" class="autocomplete-menu" role="listbox" hidden></div>
+            </div>
+
+            <div class="quick-search-row" aria-label="Pencarian Populer">
+              <span class="quick-search-label">Coba cari:</span>
+              <button class="chip-btn" type="button" data-quick-query="iPhone">iPhone</button>
+              <button class="chip-btn" type="button" data-quick-query="Laptop">Laptop</button>
+              <button class="chip-btn" type="button" data-quick-query="Sepatu">Sepatu</button>
+              <button class="chip-btn" type="button" data-quick-query="Jam Tangan">Jam Tangan</button>
+              <button class="chip-btn" type="button" data-quick-query="Parfum">Parfum</button>
+              <button class="chip-btn" type="button" data-quick-query="Kopi">Kopi</button>
+              <button class="chip-btn" type="button" data-quick-status="fake_risk">Cek Diskon Palsu</button>
+            </div>
+          </div>
+
+          <aside class="mascot-stage" aria-label="Maskot Deti si Rubah Detektif">
+            <div id="heroMascotBubble" class="mascot-bubble">
+              Halo! Mau cari barang apa hari ini? Ketik apa saja, aku bantu lacak real-time!
+            </div>
+            <div id="heroMascotAvatar" class="mascot-avatar-wrap"></div>
+            <span class="mascot-name-tag">Deti · Rubah Detektif Harga</span>
+          </aside>
+        </div>
+
+        <!-- Dynamic 1-Click Live Marketplace Search Links (Visible whenever user searches) -->
+        <div id="marketplaceLiveBar" class="marketplace-live-bar" hidden></div>
+      </section>
+
+      <!-- SUB-VIEW 1A: GLOBAL PRODUCT CATALOG & REAL-TIME LIVE RESULTS -->
+      <section id="catalogBrowseView" aria-label="Daftar Produk">
+        <!-- Real-Time Live Web Search Results (Shown when user searches any keyword!) -->
+        <section id="liveSearchSection" class="live-results-section" hidden aria-label="Hasil Pencarian Real-Time dari Internet">
+          <div class="live-results-head">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="live-pulse-dot" aria-hidden="true"></span>
+                <h2 class="section-label-title" id="liveResultsTitle">Hasil Pencarian Real-Time</h2>
+                <span class="badge badge-info" id="liveSourcesBadge">Live API</span>
+              </div>
+              <p class="panel-sub" id="liveResultsSub">Produk nyata langsung dari Open Product API — klik barang mana pun untuk cek harga live di 5 marketplace &amp; bandingkan median.</p>
+            </div>
+            <button id="customCompareFromQueryBtn" class="btn btn-soft btn-sm" type="button">+ Bandingkan Harga Manual</button>
+          </div>
+          <div id="liveResultsGrid" class="catalog-grid"></div>
+        </section>
+
+        <div class="shop-toolbar" style="margin-top:18px;">
+          <div class="shop-pills-row">
+            <div class="pill-group" id="categoryPills" role="group" aria-label="Filter Kategori"></div>
+            <div class="pill-group" id="budgetPills" role="group" aria-label="Filter Rentang Harga">
+              <button class="chip-btn active" type="button" data-budget="ALL">Semua Harga</button>
+              <button class="chip-btn" type="button" data-budget="UNDER_250">&lt; Rp 250rb</button>
+              <button class="chip-btn" type="button" data-budget="250_TO_1M">Rp 250rb – 1jt</button>
+              <button class="chip-btn" type="button" data-budget="OVER_1M">&gt; Rp 1jt</button>
+            </div>
+          </div>
+
+          <div class="shop-controls-row">
+            <div class="shop-result-meta" id="catalogResultMeta">Memuat katalog barang...</div>
+            <div class="shop-inline-selects">
+              <select id="filterPlatform" class="compact-select" aria-label="Filter E-Commerce"></select>
+              <select id="filterStatus" class="compact-select" aria-label="Filter Status Harga">
+                <option value="ALL">Semua Status</option>
+                <option value="worth">Harga Bagus (Worth It)</option>
+                <option value="fair">Harga Wajar</option>
+                <option value="fake_risk">Waspada Diskon Palsu</option>
+              </select>
+              <select id="catalogSort" class="compact-select" aria-label="Urutkan Barang">
+                <option value="relevance">Urutkan: Paling Relevan</option>
+                <option value="price_asc">Harga Termurah</option>
+                <option value="price_desc">Harga Tertinggi</option>
+                <option value="trust_desc">Paling Worth It</option>
+                <option value="stores_desc">Toko Terbanyak</option>
+              </select>
+              <button id="shopResetDataBtn" class="btn btn-soft btn-xs" type="button" hidden>Reset Data</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="catalogGrid" class="catalog-grid"></div>
+      </section>
+
+      <!-- SUB-VIEW 1C: LIVE PRODUCT INSPECTION & QUICK MULTI-STORE PRICE COMPARE -->
+      <section id="liveProductView" aria-label="Inspeksi Produk Real-Time dan Bandingkan Cepat" hidden>
+        <div class="compare-header-bar">
+          <button id="backFromLiveBtn" class="btn btn-secondary btn-sm" type="button">← Kembali ke Hasil Pencarian</button>
+          <span class="badge badge-info" id="liveInspectSourceBadge">Live API</span>
+        </div>
+
+        <div class="live-inspect-grid">
+          <article class="panel" id="liveProductInfoCard"></article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Bandingkan Harga Toko Secara Instan</h2>
+                <p class="panel-sub">Buka tombol cek live marketplace di samping, lalu ketik 2–4 harga toko yang Anda temukan. Deti langsung menghitung median, deviasi %, dan risiko diskon palsu!</p>
+              </div>
+            </div>
+
+            <form id="quickCompareForm" novalidate>
+              <div class="quick-compare-rows">
+                <div class="qc-row">
+                  <span class="ecom-badge ecom-tokopedia">Tokopedia</span>
+                  <input class="input" name="store_0" value="Tokopedia Official" placeholder="Nama toko" />
+                  <input class="input mono" name="price_0" placeholder="Harga (Rp)" inputmode="numeric" />
+                  <input class="input mono" name="strike_0" placeholder="Coret (opsional)" inputmode="numeric" />
+                </div>
+                <div class="qc-row">
+                  <span class="ecom-badge ecom-shopee">Shopee</span>
+                  <input class="input" name="store_1" value="Shopee Mall" placeholder="Nama toko" />
+                  <input class="input mono" name="price_1" placeholder="Harga (Rp)" inputmode="numeric" />
+                  <input class="input mono" name="strike_1" placeholder="Coret (opsional)" inputmode="numeric" />
+                </div>
+                <div class="qc-row">
+                  <span class="ecom-badge ecom-lazada">Lazada</span>
+                  <input class="input" name="store_2" value="Lazada Flagship" placeholder="Nama toko" />
+                  <input class="input mono" name="price_2" placeholder="Harga (Rp)" inputmode="numeric" />
+                  <input class="input mono" name="strike_2" placeholder="Coret (opsional)" inputmode="numeric" />
+                </div>
+                <div class="qc-row">
+                  <span class="ecom-badge ecom-blibli">Blibli</span>
+                  <input class="input" name="store_3" value="Blibli Store" placeholder="Nama toko" />
+                  <input class="input mono" name="price_3" placeholder="Harga (Rp)" inputmode="numeric" />
+                  <input class="input mono" name="strike_3" placeholder="Coret (opsional)" inputmode="numeric" />
+                </div>
+              </div>
+
+              <div id="quickCompareFeedback" class="form-feedback" hidden style="margin-bottom:10px;"></div>
+
+              <div class="action-row" style="justify-content:space-between;align-items:center;">
+                <span class="panel-sub" style="margin:0;">Minimal isi 1 toko (disarankan ≥ 2 toko untuk median akurat).</span>
+                <button type="submit" class="btn btn-primary">Analisis Harga &amp; Cek Diskon Palsu →</button>
+              </div>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW 1B: SELECTED PRODUCT COMPARISON WORKSPACE -->
+      <section id="productCompareView" aria-label="Perbandingan Harga Produk Terpilih" hidden>
+        <div class="compare-header-bar">
+          <button id="backToCatalogBtn" class="btn btn-secondary btn-sm" type="button">← Kembali ke Semua Barang</button>
+          <div class="shop-inline-selects">
+            <label for="filterProduct" class="sr-only">Ganti Produk</label>
+            <select id="filterProduct" class="compact-select" aria-label="Ganti produk pembanding"></select>
+            <label for="filterSort" class="sr-only">Urutkan Toko</label>
+            <select id="filterSort" class="compact-select" aria-label="Urutkan daftar toko">
+              <option value="price_asc">Toko Termurah</option>
+              <option value="price_desc">Toko Termahal</option>
+              <option value="trust_desc">Skor Terbaik</option>
+              <option value="gap_desc">Selisih Diskon Tertinggi</option>
+              <option value="dev_asc">Selisih Median Terendah</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Plain-Language Customer Verdict Banner -->
+        <div id="plainVerdictBanner" class="plain-verdict-banner"></div>
+
+        <!-- Store Comparison Cards First (What shoppers care about most!) -->
+        <div class="section-label-row">
+          <h2 class="section-label-title" id="storeOffersHeading">Daftar Penawaran Toko</h2>
+          <span class="badge badge-neutral" id="storeOffersCount">0 toko</span>
+        </div>
+        <div class="cards-grid" id="cardsGrid"></div>
+
+        <!-- Visual Insights: Fairness Gauge + Interactive Charts -->
+        <div class="section-label-row" style="margin-top:24px;">
+          <h2 class="section-label-title">Analisis Keawajaran &amp; Grafik Riwayat Harga</h2>
+          <span class="panel-sub" style="margin:0;">Klik salah satu kartu toko di atas untuk mengarahkan indikator ke toko tersebut.</span>
+        </div>
+
+        <div class="analysis-grid">
+          <article class="panel gauge-panel">
+            <div>
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title" id="gaugeProductName">Memuat produk...</h3>
+                  <p class="panel-sub" id="gaugeProductSub">—</p>
+                </div>
+                <span class="badge badge-brand">Indikator Harga</span>
+              </div>
+
+              <div class="gauge-stage">
+                <svg class="gauge-svg" viewBox="0 0 240 138" role="img" aria-label="Meteran keawajaran harga">
+                  <path d="M 28 118 A 92 92 0 0 1 74 38" fill="none" stroke="var(--worth)" stroke-width="16" stroke-linecap="butt" />
+                  <path d="M 74 38 A 92 92 0 0 1 166 38" fill="none" stroke="var(--caution)" stroke-width="16" stroke-linecap="butt" />
+                  <path d="M 166 38 A 92 92 0 0 1 212 118" fill="none" stroke="var(--danger)" stroke-width="16" stroke-linecap="butt" />
+                  <text x="16" y="133" font-size="10.5" font-weight="700" fill="var(--ink-muted)">Worth It</text>
+                  <text x="120" y="16" font-size="10.5" font-weight="700" text-anchor="middle" fill="var(--ink-muted)">Wajar</text>
+                  <text x="226" y="133" font-size="10.5" font-weight="700" text-anchor="end" fill="var(--ink-muted)">Kemahalan</text>
+                  <g id="gaugeNeedle" class="gauge-needle" transform="rotate(0 120 118)">
+                    <line x1="120" y1="118" x2="120" y2="42" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" />
+                    <circle cx="120" cy="118" r="7.5" fill="var(--brand)" stroke="var(--surface)" stroke-width="2.5" />
+                  </g>
+                </svg>
+                <div class="gauge-score" id="gaugeScoreText">—</div>
+                <div class="gauge-caption" id="gaugeCaptionText">—</div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div id="verdictBox" class="verdict-card">
+                <div class="verdict-head">Status Keawajaran</div>
+                <p class="verdict-body">Memuat analisis...</p>
+              </div>
+              <div class="disclaimer-box">
+                <strong>Catatan:</strong> Perbandingan median membantu menilai kewajaran harga, namun <em>bukan rekomendasi mutlak</em> dan <em>bukan jaminan harga termurah di seluruh internet</em>.
+              </div>
+            </div>
+          </article>
+
+          <article class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title" id="chartHeading">Riwayat Harga per Tanggal</h3>
+                <p class="panel-sub" id="chartSubtitle">—</p>
+              </div>
+            </div>
+
+            <div class="chart-toolbar">
+              <div class="segmented" role="tablist" aria-label="Jenis Grafik">
+                <button class="seg-btn active" type="button" data-chart-mode="history">Riwayat Harga</button>
+                <button class="seg-btn" type="button" data-chart-mode="discount">Diskon Klaim vs Riil</button>
+                <button class="seg-btn" type="button" data-chart-mode="distribution">Distribusi Katalog</button>
+              </div>
+
+              <div class="chart-checks" id="historyChartControls">
+                <label>
+                  <input type="checkbox" id="toggleStrikeRef" checked />
+                  <span>Harga coret</span>
+                </label>
+                <label>
+                  <input type="checkbox" id="toggleMedianRef" checked />
+                  <span>Garis median</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="chartContainer" class="chart-viewport"></div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 2: LAB MULTIMEDIA & PENGUJIAN (TUGAS BESAR CBK2CAB3)
+         ==================================================================== -->
+    <section id="view-lab" class="view-section" aria-label="Lab Multimedia dan Pengujian Sistem">
+      <section class="editorial-header">
+        <div>
+          <div class="editorial-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span>Telkom University · Informatika · CBK2CAB3 Sistem Multimedia</span>
+          </div>
+          <h1 class="editorial-title">Lab Multimedia, Validasi Data &amp; Pengujian</h1>
+          <p class="editorial-desc">
+            Ruang kerja teknis untuk mengimpor/menambah data harga, menguji kompresi &amp; forensik citra (Histogram RGB, ELA, Sobel), serta menjalankan 10 skenario uji keamanan.
+          </p>
+        </div>
+        <div class="header-meta">
+          <span class="data-source-pill" id="dataSourceBadge">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="dataSourceText">Memuat dataset...</span>
+          </span>
+          <button id="resetToDefaultBtn" class="btn btn-ghost btn-sm" type="button" hidden>Reset ke Data Awal</button>
+        </div>
+      </section>
+
+      <!-- Technical Pipeline KPIs (Inside Lab so Home stays clean for shoppers!) -->
+      <section class="kpi-strip" aria-label="Metrik Teknis Sistem">
+        <article class="kpi-tile">
+          <div class="kpi-tile-top">
+            <span class="kpi-label">Katalog &amp; Observasi</span>
+            <span class="badge badge-neutral">Valid</span>
+          </div>
+          <div class="kpi-value" id="kpiValidRows">0</div>
+          <div class="kpi-sub" id="kpiProductsSub">0 produk · 0 penawaran toko</div>
+        </article>
+
+        <article class="kpi-tile tone-danger">
+          <div class="kpi-tile-top">
+            <span class="kpi-label">Dikarantina</span>
+            <span class="badge badge-danger">Filter Data</span>
+          </div>
+          <div class="kpi-value" id="kpiRejectedRows">0</div>
+          <div class="kpi-sub" id="kpiXssSub">0 pola XSS disanitasi</div>
+        </article>
+
+        <article class="kpi-tile tone-worth">
+          <div class="kpi-tile-top">
+            <span class="kpi-label">Rata-rata Hemat Citra</span>
+            <span class="badge badge-worth">Target ≥ 50%</span>
+          </div>
+          <div class="kpi-value" id="kpiImageSaving">0%</div>
+          <div class="kpi-sub" id="kpiImageSavingSub">Kompresi WebP/JPEG tanpa EXIF</div>
+        </article>
+
+        <article class="kpi-tile">
+          <div class="kpi-tile-top">
+            <span class="kpi-label">Status Pengujian</span>
+            <span class="badge badge-brand">4 Modul</span>
+          </div>
+          <div class="kpi-value" id="kpiTestScore">10/10</div>
+          <div class="kpi-sub">Verifikasi otomatis lintas modul</div>
+        </article>
+      </section>
+
+      <!-- Lab Sub-Navigation Tabs -->
+      <div class="module-nav-wrap">
+        <div class="module-tabs" role="tablist" aria-label="Sub-Modul Lab Multimedia">
+          <button class="module-tab active" role="tab" aria-selected="true" aria-controls="tab-dataset" data-lab-tab="dataset" type="button">
+            Input &amp; Validasi Data
+            <span class="tab-count" id="tabCountQuarantine">0</span>
+          </button>
+          <button class="module-tab" role="tab" aria-selected="false" aria-controls="tab-kompresi" data-lab-tab="kompresi" type="button">
+            Lab Citra &amp; Forensik
+          </button>
+          <button class="module-tab" role="tab" aria-selected="false" aria-controls="tab-keamanan" data-lab-tab="keamanan" type="button">
+            Keamanan &amp; Pengujian
+            <span class="tab-count" id="tabCountTests">10/10</span>
+          </button>
+          <button class="module-tab" role="tab" aria-selected="false" aria-controls="tab-proposal" data-lab-tab="proposal" type="button">
+            Arsitektur &amp; Tim
+          </button>
+        </div>
+      </div>
+
+      <!-- LAB TAB 1: DATASET & ADD PRODUCT FORM -->
+      <section id="tab-dataset" class="tab-panel active" role="tabpanel">
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Tambah / Cek Harga Barang Baru</h2>
+                <p class="panel-sub">Masukkan harga dari toko e-commerce — langsung muncul di pencarian katalog dan tersimpan otomatis di browser.</p>
+              </div>
+            </div>
+
+            <form id="addObservationForm" class="form-grid-2" novalidate>
+              <div class="field">
+                <label for="obsEcom">Platform E-Commerce</label>
+                <select id="obsEcom" name="ecommerce" class="select" required>
+                  <option value="Tokopedia">Tokopedia</option>
+                  <option value="Shopee">Shopee</option>
+                  <option value="Lazada">Lazada</option>
+                  <option value="Blibli">Blibli</option>
+                  <option value="TikTok Shop">TikTok Shop</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="obsToko">Nama Toko</label>
+                <input id="obsToko" name="toko" class="input" required placeholder="Misal: BlibliGadget Mall" />
+              </div>
+              <div class="field">
+                <label for="obsKat">Kategori</label>
+                <input id="obsKat" name="kategori" class="input" required value="Elektronik" placeholder="Elektronik" />
+              </div>
+              <div class="field">
+                <label for="obsProd">Nama Produk</label>
+                <input id="obsProd" name="produk" class="input" required value="Earbuds Nirkabel X1" placeholder="Misal: Earbuds Nirkabel X1" />
+              </div>
+              <div class="field">
+                <label for="obsHarga">Harga Jual (Rp)</label>
+                <input id="obsHarga" name="harga" class="input mono" required placeholder="235000" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="obsCoret">Harga Coret (Opsional)</label>
+                <input id="obsCoret" name="harga_coret" class="input mono" placeholder="320000" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="obsDateInput">Tanggal Pengamatan</label>
+                <input id="obsDateInput" name="tanggal" type="date" class="input mono" required value="2026-10-20" />
+              </div>
+              <div class="field">
+                <label for="obsUrl">Tautan Produk (HTTP/HTTPS)</label>
+                <input id="obsUrl" name="url_produk" type="url" class="input" placeholder="https://www.tokopedia.com/..." />
+              </div>
+
+              <div class="inline-photo-box form-span-full">
+                <img id="obsPhotoPreview" class="inline-photo-preview" alt="Pratinjau foto barang terkompresi" hidden />
+                <div style="flex:1;min-width:200px;">
+                  <div style="font-size:13px;font-weight:700;">Foto Barang (Kompresi Otomatis WebP q=80)</div>
+                  <div id="obsPhotoStatus" class="panel-sub" style="margin-top:2px;">
+                    Opsional: unggah JPG/PNG/WebP asli atau generate sampel 1200px.
+                  </div>
+                  <div class="action-row" style="margin-top:8px;">
+                    <label class="btn btn-secondary btn-xs" style="cursor:pointer;">
+                      Pilih Foto Barang
+                      <input id="obsPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                    </label>
+                    <button id="obsGeneratePhotoBtn" class="btn btn-soft btn-xs" type="button">Generate Foto 1200px &amp; Kompres</button>
+                  </div>
+                </div>
+                <input type="hidden" id="obsGambarFallback" name="gambar" value="default" />
+              </div>
+
+              <div id="obsFormFeedback" class="form-feedback form-span-full" hidden></div>
+
+              <div class="form-span-full" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+                <button id="viewNewProductBtn" class="btn btn-secondary btn-sm" type="button" hidden>Lihat di Perbandingan →</button>
+                <button class="btn btn-primary" type="submit">Validasi &amp; Simpan Penawaran</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Impor &amp; Ekspor Dataset (CSV / JSON)</h2>
+                <p class="panel-sub">Unggah data massal atau simulasikan data kotor (harga negatif, duplikat, payload XSS) untuk menguji mekanisme karantina.</p>
+              </div>
+            </div>
+
+            <div id="datasetDropzone" class="dropzone" tabindex="0" role="button" aria-label="Unggah berkas dataset CSV atau JSON">
+              <input id="datasetFileInput" type="file" accept=".csv,.json,text/csv,application/json" hidden />
+              <div class="dropzone-title">Klik atau seret berkas CSV / JSON ke sini</div>
+              <div class="dropzone-sub">Kolom: ecommerce, kategori, produk, toko, harga, harga_coret, tanggal (YYYY-MM-DD), sumber, url_produk</div>
+            </div>
+
+            <div class="action-row">
+              <button id="loadCleanSampleBtn" class="btn btn-primary btn-sm" type="button">Muat Dataset Bersih</button>
+              <button id="loadDirtySampleBtn" class="btn btn-secondary btn-sm" type="button">Simulasi Data Kotor + XSS</button>
+              <button id="downloadCsvBtn" class="btn btn-ghost btn-sm" type="button">Ekspor CSV</button>
+              <button id="downloadJsonBtn" class="btn btn-ghost btn-sm" type="button">Ekspor JSON</button>
+              <button id="resetDatasetBtn" class="btn btn-soft btn-sm" type="button">Reset Data Awal</button>
+            </div>
+
+            <div class="stat-grid-4">
+              <div class="stat-tile"><div class="stat-lbl">Total Mentah</div><div class="stat-val" id="valRawCount">0</div></div>
+              <div class="stat-tile"><div class="stat-lbl">Lolos Valid</div><div class="stat-val" style="color:var(--worth);" id="valValidCount">0</div></div>
+              <div class="stat-tile"><div class="stat-lbl">Dikarantina</div><div class="stat-val" style="color:var(--danger);" id="valRejectedCount">0</div></div>
+              <div class="stat-tile"><div class="stat-lbl">XSS Disanitasi</div><div class="stat-val" style="color:var(--info);" id="valXssCount">0</div></div>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel stack-gap">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Log Karantina Data Tidak Layak</h2>
+              <p class="panel-sub">Baris kosong, negatif, format salah, ekstrem, atau duplikat diisolasi agar median tetap akurat.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Baris</th>
+                  <th>E-Commerce</th>
+                  <th>Produk</th>
+                  <th>Toko</th>
+                  <th>Input Harga &amp; Tanggal</th>
+                  <th>Alasan Penolakan</th>
+                </tr>
+              </thead>
+              <tbody id="quarantineTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel stack-gap">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Pratinjau Dataset Bersih (15 Baris Terbaru)</h2>
+              <p class="panel-sub">Seluruh string dirender via <code>textContent</code> / escaping sehingga aman dari injeksi HTML.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>E-Commerce</th>
+                  <th>Kategori</th>
+                  <th>Produk</th>
+                  <th>Toko</th>
+                  <th>Harga Normalisasi</th>
+                  <th>Tanggal</th>
+                </tr>
+              </thead>
+              <tbody id="validPreviewBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- LAB TAB 2: IMAGE COMPRESSION & FORENSIC LAB -->
+      <section id="tab-kompresi" class="tab-panel" role="tabpanel">
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Kompresi, Sanitasi &amp; Sampel Citra</h2>
+                <p class="panel-sub">Resize proporsional, konversi WebP/JPEG, validasi magic-bytes, hapus EXIF, dan nama berkas acak. Target hemat minimal <strong>50%</strong>.</p>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:10px;">
+              <label>Pilih Sampel Produk Bawaan (1200×1200 px)</label>
+              <div class="sample-chips" id="sampleImageChips"></div>
+            </div>
+
+            <div class="controls-grid-3">
+              <div class="field">
+                <label for="imgMaxDimSelect">Skala Maksimal</label>
+                <select id="imgMaxDimSelect" class="select">
+                  <option value="320">320 px</option>
+                  <option value="480" selected>480 px (Proposal)</option>
+                  <option value="640">640 px</option>
+                  <option value="800">800 px</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="imgFormatSelect">Format Output</label>
+                <select id="imgFormatSelect" class="select">
+                  <option value="webp" selected>WebP (Ringan)</option>
+                  <option value="jpeg">JPEG</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="imgQualityInput">Kualitas: <span id="imgQualityVal" class="mono">80%</span></label>
+                <input id="imgQualityInput" class="range-input" type="range" min="40" max="95" value="80" />
+              </div>
+            </div>
+
+            <div id="imgDropzone" class="dropzone" tabindex="0" role="button" aria-label="Unggah berkas gambar produk">
+              <input id="imgFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+              <div class="dropzone-title">Klik atau seret gambar produk (JPG / PNG / WebP)</div>
+              <div class="dropzone-sub">Header biner (magic bytes) diverifikasi langsung; berkas palsu akan ditolak.</div>
+            </div>
+
+            <div class="action-row">
+              <button id="testSpoofedImgBtn" class="btn btn-secondary btn-sm" type="button">Uji Tolak Berkas Palsu (.jpg berisi HTML)</button>
+              <button id="downloadCompressedBtn" class="btn btn-primary btn-sm" type="button" disabled>Unduh Hasil Kompresi</button>
+            </div>
+
+            <div style="margin-top:12px;">
+              <span id="imgSecurityAlert" class="badge badge-info">Memuat sampel bawaan untuk demo instan...</span>
+            </div>
+
+            <div class="histogram-wrap">
+              <div class="histogram-head">
+                <strong style="font-size:12.5px;">Histogram Warna RGB Real-Time</strong>
+                <div class="channel-legend" id="histogramStats">
+                  <span>R: —</span>
+                  <span>G: —</span>
+                  <span>B: —</span>
+                </div>
+              </div>
+              <canvas id="rgbHistogramCanvas" class="histogram-canvas" aria-label="Histogram warna RGB gambar aktif"></canvas>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Inspeksi Visual &amp; Forensik Multimedia</h2>
+                <p class="panel-sub" id="imgDimInfo">Geser langsung pada gambar untuk membandingkan citra asli vs hasil kompresi.</p>
+              </div>
+            </div>
+
+            <div class="chart-toolbar">
+              <div class="segmented" role="tablist" aria-label="Mode Inspeksi Citra">
+                <button class="seg-btn active" type="button" data-img-mode="compare">Before / After</button>
+                <button class="seg-btn" type="button" data-img-mode="ela">ELA Forensik</button>
+                <button class="seg-btn" type="button" data-img-mode="edge">Deteksi Tepi (Sobel)</button>
+              </div>
+              <div id="forensicParamWrap" style="display:none;align-items:center;gap:8px;font-size:12px;font-weight:600;">
+                <label for="forensicParamSlider" id="forensicParamLabel">Amplifikasi:</label>
+                <input id="forensicParamSlider" class="range-input" type="range" min="5" max="30" value="15" style="width:110px;" />
+                <span id="forensicParamVal" class="mono">15×</span>
+              </div>
+            </div>
+
+            <div id="compareModeWrap">
+              <div class="compare-stage" id="compareStage">
+                <div class="compare-layer">
+                  <img id="imgBeforePreview" alt="Citra asli sebelum kompresi" />
+                  <span class="compare-tag left">Asli</span>
+                </div>
+                <div class="compare-layer compare-after" id="compareAfterLayer">
+                  <img id="imgAfterPreview" alt="Citra hasil kompresi" />
+                  <span class="compare-tag right" id="compareAfterTag">WebP Kompres</span>
+                </div>
+                <div class="compare-divider" id="compareDivider">
+                  <div class="compare-handle" aria-hidden="true">⇄</div>
+                </div>
+              </div>
+              <input id="compareSlider" class="range-input" type="range" min="0" max="100" value="50" style="margin-top:10px;" aria-label="Geser perbandingan sebelum dan sesudah kompresi" />
+            </div>
+
+            <div id="forensicModeWrap" hidden>
+              <div class="forensic-canvas-stage">
+                <canvas id="forensicCanvas" aria-label="Hasil inspeksi forensik citra"></canvas>
+              </div>
+              <div id="forensicExplainBox" class="forensic-explain"></div>
+            </div>
+
+            <div class="stat-grid-3">
+              <div class="stat-tile"><div class="stat-lbl">Ukuran Awal</div><div class="stat-val" id="statOrigSize">—</div></div>
+              <div class="stat-tile"><div class="stat-lbl">Ukuran Hasil</div><div class="stat-val" id="statCompSize">—</div></div>
+              <div class="stat-tile"><div class="stat-lbl">Hemat &amp; Rasio</div><div class="stat-val" id="statReduction">—</div></div>
+            </div>
+
+            <div class="bandwidth-strip" id="bandwidthStrip">
+              <span><strong>Estimasi Hemat Bandwidth:</strong> —</span>
+              <span class="mono" id="bandwidthPer10k">—</span>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel stack-gap">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Catatan Pengukuran Kompresi Sesi Ini</h2>
+              <p class="panel-sub">Rumus: <code>((ukuran awal − ukuran hasil) ÷ ukuran awal) × 100%</code> · Target proposal minimal 50%.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Berkas Asli</th>
+                  <th>Nama Acak Aman</th>
+                  <th>Dimensi</th>
+                  <th>Ukuran Sebelum → Sesudah</th>
+                  <th>Penghematan</th>
+                  <th>Keamanan Metadata</th>
+                </tr>
+              </thead>
+              <tbody id="compressionLogBody">
+                <tr><td colspan="6" style="text-align:center;color:var(--ink-muted);">Belum ada riwayat kompresi.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- LAB TAB 3: SECURITY & 10 AUTOMATED TESTS -->
+      <section id="tab-keamanan" class="tab-panel" role="tabpanel">
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Suite Pengujian Otomatis (10 Skenario)</h2>
+                <p class="panel-sub">Memverifikasi seluruh indikator proposal, validasi numerik ekstrem, dan integritas ekspor CSV.</p>
+              </div>
+              <button id="runAllTestsBtn" class="btn btn-primary btn-sm" type="button">Jalankan Ulang Semua Uji</button>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <span id="testSummaryBadge" class="badge badge-info">Menyiapkan pengujian...</span>
+            </div>
+            <div id="testResultsList" class="test-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Uji Perlindungan Teks (Anti-XSS)</h2>
+                <p class="panel-sub">Setiap masukan dirender via <code>textContent</code> &amp; <code>escapeHtml()</code>, bukan HTML mentah.</p>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <label for="xssTesterInput">Masukkan Teks atau Payload HTML/Script</label>
+              <textarea id="xssTesterInput" class="textarea mono" rows="3">&lt;img src=x onerror=alert('XSS')&gt; &lt;script&gt;alert('bahaya')&lt;/script&gt; Toko Aman</textarea>
+            </div>
+
+            <div class="field">
+              <label>Output Aman di DOM (textContent)</label>
+              <div id="xssTesterOutput" class="xss-output"></div>
+            </div>
+
+            <div class="formula-card stack-gap">
+              <strong>Lapisan Perlindungan Sistem Multimedia:</strong>
+              <ul>
+                <li><strong>Sanitasi Teks &amp; URL:</strong> Escaping HTML ketat serta pemblokiran skema non-HTTP(S) seperti <code>javascript:</code> dan <code>data:</code>.</li>
+                <li><strong>Validasi Magic Bytes:</strong> Pemeriksaan header biner asli (JPEG <code>FF D8 FF</code>, PNG <code>89 50 4E 47</code>, WebP <code>RIFF..WEBP</code>).</li>
+                <li><strong>Penghapusan EXIF:</strong> Re-encoding kanvas / Pillow menghapus metadata kamera &amp; GPS sebelum distribusi.</li>
+                <li><strong>Nama Berkas Acak &amp; Strict CSP:</strong> <code>crypto.getRandomValues</code> (<code>pd_xxxx.webp</code>) dan tanpa skrip inline di seluruh halaman.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- LAB TAB 4: ARCHITECTURE & TEAM -->
+      <section id="tab-proposal" class="tab-panel" role="tabpanel">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Arsitektur &amp; Alur Sistem Multimedia</h2>
+              <p class="panel-sub">Diselaraskan 100% dengan Proposal Tugas Besar CBK2CAB3 · Telkom University.</p>
+            </div>
+            <a href="alur-uji-coba.html" class="btn btn-soft btn-sm">Buka Diagram Interaktif &amp; Simulator ↗</a>
+          </div>
+
+          <div class="arch-grid">
+            <div class="arch-card">
+              <div class="arch-kicker">01 · AKUISISI &amp; VALIDASI</div>
+              <h4>Lapisan Input</h4>
+              <p>Dataset CSV/JSON dan form multi-e-commerce divalidasi, dibersihkan dari nilai kosong/negatif/ekstrem/duplikat.</p>
+            </div>
+            <div class="arch-card is-accent">
+              <div class="arch-kicker">02 · PEMROSESAN &amp; ANALISIS</div>
+              <h4>Mesin Median &amp; Diskon</h4>
+              <p>Pengelompokan produk, median pembanding, deviasi %, diskon klaim vs riil, serta deteksi risiko diskon palsu.</p>
+            </div>
+            <div class="arch-card">
+              <div class="arch-kicker">03 · OPTIMASI &amp; FORENSIK</div>
+              <h4>Lab Citra Multimedia</h4>
+              <p>Resize proporsional, WebP/JPEG q=80 (hemat ≥ 50%), hapus EXIF, histogram RGB, ELA, dan deteksi tepi Sobel.</p>
+            </div>
+            <div class="arch-card">
+              <div class="arch-kicker">04 · DISTRIBUSI &amp; KEAMANAN</div>
+              <h4>Antarmuka &amp; Proteksi</h4>
+              <p>Katalog pencarian konsumen, 3 grafik interaktif, lazy loading, anti-XSS, strict CSP, dan 10 uji otomatis terukur.</p>
+            </div>
+          </div>
+
+          <div class="formula-card">
+            <strong>Rumus &amp; Guardrails Proposal (Halaman 10 &amp; 16):</strong>
+            <ul>
+              <li><strong>Penyimpangan (%)</strong> = <span class="mono">((harga produk − median pembanding) ÷ median pembanding) × 100%</span></li>
+              <li><strong>Pengurangan Ukuran (%)</strong> = <span class="mono">((ukuran awal − ukuran hasil) ÷ ukuran awal) × 100%</span> (target minimal <strong>50%</strong>)</li>
+              <li><strong>Guard Median 0 / Kosong:</strong> Persentase tidak dihitung; sistem menampilkan keterangan jelas tanpa pembagian nol.</li>
+              <li><strong>Guard Tren Palsu:</strong> Grafik riwayat harga hanya tampil jika tersedia lebih dari satu titik waktu valid.</li>
+              <li><strong>Batch CLI Python + Pillow:</strong> Tersedia pada <code>scripts/optimize_images.py</code> untuk pemrosesan folder foto secara batch.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="panel stack-gap">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Pembagian Tugas Anggota Tim</h2>
+              <p class="panel-sub">Telkom University · Informatika · CBK2CAB3 · Sistem Multimedia</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Anggota / NIM</th>
+                  <th>Peran Utama</th>
+                  <th>Tanggung Jawab</th>
+                </tr>
+              </thead>
+              <tbody id="teamTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <!-- Slide-Over Detail Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="detailDrawer" class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="editorial-kicker" style="margin-bottom:4px;">Inspeksi Penawaran</div>
+        <h2 id="drawerTitle" class="panel-title">Detail Produk</h2>
+        <p id="drawerSub" class="panel-sub">—</p>
+      </div>
+      <button id="closeDrawerBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Tutup panel detail">Tutup (Esc)</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Price Detective · Tugas Besar CBK2CAB3 Sistem Multimedia · Telkom University</span>
+      <a href="alur-uji-coba.html">Peta Alur Sistem, Simulator &amp; Uji Keamanan →</a>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/data-engine.js"></script>
+  <script src="js/image-engine.js"></script>
+  <script src="js/security-tests.js"></script>
+  <script src="js/chart-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

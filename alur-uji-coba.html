@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self' https://dummyjson.com https://world.openfoodfacts.org; img-src 'self' data: blob: https://cdn.dummyjson.com https://images.openfoodfacts.org https://*.openfoodfacts.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' https://cdn.jsdelivr.net;" />
+  <title>Alur Sistem, Simulator &amp; Pengujian — Price Detective</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="workflow">
+  <a class="skip-link" href="#mainContent">Lewati ke konten utama</a>
+
+  <!-- Unified Sticky Topbar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand" aria-label="Beranda Price Detective">
+        <div class="brand-mark" aria-hidden="true">PD</div>
+        <div class="brand-text">
+          <span class="brand-title">Price Detective</span>
+          <span class="brand-sub">Bandingkan Harga E-Commerce</span>
+        </div>
+      </a>
+
+      <nav class="page-switcher" aria-label="Menu Utama">
+        <a href="index.html" class="page-link">Cari &amp; Bandingkan</a>
+        <a href="index.html#lab" class="page-link">Lab Multimedia</a>
+        <a href="alur-uji-coba.html" class="page-link active" aria-current="page">Alur &amp; Simulator</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="index.html" class="btn btn-primary btn-sm">
+          <span class="btn-label-desktop">Cari Barang</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <button id="themeToggleBtn" class="theme-toggle" type="button" aria-label="Ubah mode terang atau gelap">
+          <span id="themeIcon" aria-hidden="true">◐</span>
+          <span id="themeLabel">Mode Gelap</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent" class="container main-content">
+    <!-- Editorial Page Header with Deti Mascot -->
+    <section class="editorial-header">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div id="wfMascotWrap" class="mascot-mini" aria-hidden="true"></div>
+        <div>
+          <div class="editorial-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span>Alur Pemrosesan · Simulator Harga · Verifikasi Keamanan</span>
+          </div>
+          <h1 class="editorial-title">Alur Sistem Multimedia &amp; Lab Uji Coba</h1>
+          <p class="editorial-desc">
+            Bersama Deti si Rubah Detektif, pelajari alur pemrosesan paralel data harga &amp; citra, simulasikan diskon palsu secara interaktif, dan jalankan 10 pengujian keamanan otomatis.
+          </p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <button id="resetProgressBtn" class="btn btn-ghost btn-sm" type="button">Reset Checklist</button>
+      </div>
+    </section>
+
+    <!-- SECTION 1: INTERACTIVE MULTIMEDIA PIPELINE DIAGRAM -->
+    <section class="panel" aria-labelledby="secPipelineTitle">
+      <div class="panel-header">
+        <div>
+          <h2 id="secPipelineTitle" class="panel-title">1. Diagram Alur Sistem Multimedia (Interaktif)</h2>
+          <p class="panel-sub">Klik salah satu tahap pada Jalur A (Data Harga) atau Jalur B (Citra Multimedia) untuk melihat mekanisme kerja dan berkas modulnya.</p>
+        </div>
+        <span class="badge badge-brand">Klik node untuk inspeksi</span>
+      </div>
+
+      <div class="pipeline-lanes">
+        <div class="pipeline-lane">
+          <div class="lane-label">Jalur A · Akuisisi, Validasi &amp; Analisis Harga Multi-E-Commerce (Modul 1 &amp; 4)</div>
+          <div class="pipeline-nodes">
+            <button class="pipe-node active" type="button" data-pipe="a1">
+              <span class="pipe-step">A1 · INPUT</span>
+              <span class="pipe-title">CSV / JSON / Form</span>
+              <span class="pipe-sub">5 platform e-commerce</span>
+            </button>
+            <button class="pipe-node" type="button" data-pipe="a2">
+              <span class="pipe-step">A2 · VALIDASI</span>
+              <span class="pipe-title">Karantina &amp; Anti-XSS</span>
+              <span class="pipe-sub">Tolak data rusak &amp; duplikat</span>
+            </button>
+            <button class="pipe-node" type="button" data-pipe="a3">
+              <span class="pipe-step">A3 · ANALISIS</span>
+              <span class="pipe-title">Median &amp; Deviasi %</span>
+              <span class="pipe-sub">Tahan outlier harga ekstrem</span>
+            </button>
+            <button class="pipe-node" type="button" data-pipe="a4">
+              <span class="pipe-step">A4 · DETEKSI</span>
+              <span class="pipe-title">Risiko Diskon Palsu</span>
+              <span class="pipe-sub">Klaim vs riwayat &amp; median</span>
+            </button>
+            <button class="pipe-node" type="button" data-pipe="a5">
+              <span class="pipe-step">A5 · GUARD</span>
+              <span class="pipe-title">Guardrails Etis</span>
+              <span class="pipe-sub">Tanpa tren palsu &amp; disclaimer</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pipeline-lane">
+          <div class="lane-label lane-b">Jalur B · Pemrosesan, Kompresi &amp; Forensik Citra Produk (Modul 2 &amp; 4)</div>
+          <div class="pipeline-nodes">
+            <button class="pipe-node" type="button" data-pipe="b1">
+              <span class="pipe-step">B1 · AKUISISI</span>
+              <span class="pipe-title">Unggah / Sampel</span>
+              <span class="pipe-sub">JPG, PNG, WebP (maks 15 MB)</span>
+            </button>
+            <button class="pipe-node" type="button" data-pipe="b2">
+              <span class="pipe-step">B2 · KEAMANAN</span>
+              <span class="pipe-title">Cek Magic Bytes</span>
+              <span class="pipe-sub">Tolak berkas spoofing HTML</span>
+            </button>
+            <button class="pipe-node" type="button" data-pipe="b3">
+              <span class="pipe-step">B3 · KOMPRESI</span>
+              <span class="pipe-title">Resize &amp; WebP q=80</span>
+              <span class="pipe-sub">Hapus EXIF + nama acak</span>
+            </button>
+            <button class="pipe-node" type="button" data-pipe="b4">
+              <span class="pipe-step">B4 · FORENSIK</span>
+              <span class="pipe-title">Histogram, ELA &amp; Sobel</span>
+              <span class="pipe-sub">Audit piksel &amp; hemat ≥ 50%</span>
+            </button>
+            <button class="pipe-node" type="button" data-pipe="b5">
+              <span class="pipe-step">B5 · DISTRIBUSI</span>
+              <span class="pipe-title">Kartu &amp; Grafik Web</span>
+              <span class="pipe-sub">Lazy-load &amp; responsif</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pipeInspector" class="pipe-inspector" aria-live="polite"></div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE PRICE DETECTIVE CALCULATOR SIMULATOR -->
+    <section class="panel stack-gap" aria-labelledby="secSimTitle">
+      <div class="panel-header">
+        <div>
+          <h2 id="secSimTitle" class="panel-title">2. Simulator Kalkulator Detektif Harga</h2>
+          <p class="panel-sub">Pilih preset skenario atau ubah angka harga secara bebas untuk melihat cara kerja median pembanding, skor keawajaran, dan deteksi mark-up diskon palsu.</p>
+        </div>
+      </div>
+
+      <div class="sim-presets" role="group" aria-label="Preset Skenario Harga">
+        <button class="chip-btn active" type="button" data-sim-preset="normal">Skenario 1: Harga Normal (Proposal)</button>
+        <button class="chip-btn" type="button" data-sim-preset="markup">Skenario 2: Mark-Up Sebelum Promo</button>
+        <button class="chip-btn" type="button" data-sim-preset="real_discount">Skenario 3: Diskon Asli (Worth It)</button>
+        <button class="chip-btn" type="button" data-sim-preset="outlier">Skenario 4: Outlier Harga Ekstrem</button>
+      </div>
+
+      <div class="sim-grid">
+        <div class="sim-inputs">
+          <div class="sim-row">
+            <label for="simA"><strong>Tokopedia (Fokus)</strong></label>
+            <input id="simA" class="input mono" type="number" min="0" value="239000" />
+          </div>
+          <div class="sim-row">
+            <label for="simCoret"><strong>Harga Coret Fokus</strong></label>
+            <input id="simCoret" class="input mono" type="number" min="0" value="299000" />
+          </div>
+          <div class="sim-row">
+            <label for="simHistMax"><strong>Riwayat Tertinggi</strong></label>
+            <input id="simHistMax" class="input mono" type="number" min="0" value="275000" />
+          </div>
+          <div class="sim-row">
+            <label for="simB"><strong>Shopee</strong></label>
+            <input id="simB" class="input mono" type="number" min="0" value="269000" />
+          </div>
+          <div class="sim-row">
+            <label for="simC"><strong>Lazada</strong></label>
+            <input id="simC" class="input mono" type="number" min="0" value="229000" />
+          </div>
+          <div class="sim-row">
+            <label for="simD"><strong>TikTok (Opsional)</strong></label>
+            <input id="simD" class="input mono" type="number" min="0" value="0" placeholder="Isi 0 untuk mengabaikan" />
+          </div>
+          <p class="panel-sub" style="margin-top:2px;">
+            Tips demo: Pilih <strong>Mark-Up Sebelum Promo</strong> atau <strong>Outlier Harga Ekstrem</strong> untuk memperlihatkan ketahanan Median dibandingkan Rata-rata (Mean).
+          </p>
+        </div>
+
+        <div class="sim-output">
+          <div class="sim-metrics">
+            <div class="kv-item">
+              <div class="kv-label">Median Pasar</div>
+              <div id="simMedian" class="kv-val" style="color:var(--brand-ink);">Rp 239.000</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-label">Rata-rata (Mean)</div>
+              <div id="simMean" class="kv-val">Rp 245.667</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-label">Skor Fokus</div>
+              <div id="simScore" class="kv-val">—</div>
+            </div>
+          </div>
+
+          <div id="simVerdictBox" class="verdict-card">
+            <div class="verdict-head" id="simVerdictHead">Analisis Fokus</div>
+            <p class="verdict-body" id="simVerdictBody">—</p>
+          </div>
+
+          <div id="simBreakdown" class="sim-breakdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 1-CLICK SECURITY & DATA INTEGRITY SUITE -->
+    <section class="panel stack-gap" aria-labelledby="secTestsTitle">
+      <div class="panel-header">
+        <div>
+          <h2 id="secTestsTitle" class="panel-title">3. Suite Pengujian Keamanan &amp; Validasi Data (1-Klik)</h2>
+          <p class="panel-sub">Menjalankan 10 skenario uji otomatis langsung dari <code>js/security-tests.js</code>: sanitasi XSS, magic bytes, numerik ekstrem, median, guard visual, hingga integritas CSV.</p>
+        </div>
+        <button id="wfRunTestsBtn" class="btn btn-primary btn-sm" type="button">Jalankan 10 Pengujian Sekarang</button>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <span id="wfTestSummary" class="badge badge-neutral">Belum dijalankan — klik tombol di kanan untuk verifikasi real-time.</span>
+      </div>
+      <div id="wfTestResults" class="test-list"></div>
+    </section>
+
+    <!-- SECTION 4: INTERACTIVE PRACTICE CHECKLIST -->
+    <section class="panel stack-gap" aria-labelledby="secChecklistTitle">
+      <div class="panel-header">
+        <div>
+          <h2 id="secChecklistTitle" class="panel-title">4. Checklist Uji Coba Presentasi (12 Langkah)</h2>
+          <p class="panel-sub">Centang setiap skenario setelah Anda memverifikasinya di <a href="index.html">Dashboard Analisis</a>. Progres tersimpan otomatis.</p>
+        </div>
+      </div>
+
+      <div class="progress-strip">
+        <div>
+          <div class="kpi-label">Progres Verifikasi Demo</div>
+          <div id="progressText" class="mono" style="font-size:17px;font-weight:800;">0 / 12 Langkah (0%)</div>
+        </div>
+        <div class="progress-track" aria-label="Progres langkah uji coba">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="sample-chips" role="tablist" aria-label="Filter Tahap Uji Coba">
+        <button class="chip-btn active" data-stage-filter="ALL" type="button">Semua Tahap (6)</button>
+        <button class="chip-btn" data-stage-filter="1" type="button">Tahap 1 · Analisis &amp; Grafik</button>
+        <button class="chip-btn" data-stage-filter="2" type="button">Tahap 2 · Input &amp; Persistensi</button>
+        <button class="chip-btn" data-stage-filter="3" type="button">Tahap 3 · Data Kotor &amp; Ekspor</button>
+        <button class="chip-btn" data-stage-filter="4" type="button">Tahap 4 · Lab Citra &amp; Forensik</button>
+        <button class="chip-btn" data-stage-filter="5" type="button">Tahap 5 · Keamanan 10/10</button>
+        <button class="chip-btn" data-stage-filter="6" type="button">Tahap 6 · Tema &amp; Responsif</button>
+      </div>
+
+      <div id="stagesContainer"></div>
+    </section>
+
+    <!-- SECTION 5: CODEBASE FILE MAP -->
+    <section class="panel stack-gap" aria-labelledby="secFileMapTitle">
+      <div class="panel-header">
+        <div>
+          <h2 id="secFileMapTitle" class="panel-title">5. Peta Modul &amp; Berkas Proyek</h2>
+          <p class="panel-sub">Arsitektur zero-build modular yang langsung berjalan di GitHub Pages, Netlify, Vercel, maupun server lokal.</p>
+        </div>
+      </div>
+
+      <div class="file-map-grid">
+        <div class="file-card">
+          <div class="file-path">css/tokens.css &amp; css/styles.css</div>
+          <strong>Design System Editorial Fintech</strong>
+          <p class="panel-sub">Variabel mode terang/gelap WCAG AA, <code>tabular-nums</code>, slide-over drawer, dan layout responsif desktop–mobile.</p>
+        </div>
+        <div class="file-card">
+          <div class="file-path">js/data-engine.js</div>
+          <strong>Modul 1 · Data, Median &amp; Diskon</strong>
+          <p class="panel-sub">Parser/serializer CSV RFC-4180, validasi numerik ekstrem, karantina duplikat, skor kepercayaan, dan deteksi diskon palsu.</p>
+        </div>
+        <div class="file-card">
+          <div class="file-path">js/image-engine.js</div>
+          <strong>Modul 2 · Kompresi &amp; Forensik Citra</strong>
+          <p class="panel-sub">Magic-bytes, resize WebP/JPEG q=80, hapus EXIF, histogram RGB real-time, Error Level Analysis (ELA), dan Sobel edge.</p>
+        </div>
+        <div class="file-card">
+          <div class="file-path">js/chart-engine.js</div>
+          <strong>Modul 3 · Visualisasi Grafik HiDPI</strong>
+          <p class="panel-sub">3 grafik interaktif (Riwayat Harga, Diskon Klaim vs Riil, Distribusi Status) adaptif tema + fallback SVG offline.</p>
+        </div>
+        <div class="file-card">
+          <div class="file-path">js/security-tests.js</div>
+          <strong>Modul 4 · Sanitasi &amp; 10 Uji Otomatis</strong>
+          <p class="panel-sub">Helper <code>escapeHtml</code> anti-XSS serta suite verifikasi otomatis 10 skenario terukur lintas 4 modul.</p>
+        </div>
+        <div class="file-card">
+          <div class="file-path">scripts/optimize_images.py</div>
+          <strong>Pipeline Batch Python · Pillow</strong>
+          <p class="panel-sub">Skrip CLI opsional untuk memproses folder foto mentah menjadi WebP q=80 bersih EXIF beserta laporan JSON.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Price Detective · Tugas Besar CBK2CAB3 Sistem Multimedia · Telkom University</span>
+      <a href="index.html">← Kembali ke Dashboard Analisis</a>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/data-engine.js"></script>
+  <script src="js/image-engine.js"></script>
+  <script src="js/security-tests.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
